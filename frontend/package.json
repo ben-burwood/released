@@ -18,7 +18,7 @@
     "vue": "^3.5.46"
   },
   "devDependencies": {
-    "@iconify-json/lucide": "^1.2.155",
+    "@iconify-json/lucide": "^1.2.161",
     "@iconify-json/simple-icons": "^1.2.104",
     "@tsconfig/node22": "^22.0.6",
     "@types/node": "^26.6.11",
