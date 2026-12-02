@@ -29,12 +29,17 @@
                     All releases
                 </a>
                 <ReleaseDetail v-if="selected" :release="selected" :latest="selected === latest" :now="now" />
-                <div v-else class="rounded-lg bg-mist-300/60 px-4 py-3 text-sm text-navy-900">
-                    Release <span class="font-mono">{{ tag }}</span> not found.
+                <div v-else class="rounded-xl border border-gray-200 bg-white px-8 py-12 text-center shadow-sm shadow-navy-900/10">
+                    <IconTag class="mx-auto mb-2 size-6 text-gray-400" aria-hidden="true" />
+                    <p class="text-lg font-semibold text-navy-900">Release not found</p>
+                    <p class="mt-1 text-sm text-gray-600">There is no release for <span class="font-mono">{{ tag }}</span>.</p>
                 </div>
             </template>
 
-            <div v-else-if="!releases.length" class="rounded-lg bg-mist-300/60 px-4 py-3 text-sm text-navy-900">No releases found.</div>
+            <div v-else-if="!releases.length" class="rounded-xl border border-gray-200 bg-white px-8 py-12 text-center shadow-sm shadow-navy-900/10">
+                <IconTag class="mx-auto mb-2 size-6 text-gray-400" aria-hidden="true" />
+                <p class="text-lg font-semibold text-navy-900">There aren't any releases here</p>
+            </div>
 
             <template v-else>
                 <!-- TIMELINE -->
@@ -78,6 +83,7 @@ import type { Release, Releases } from "@/types/release";
 import { computed, onMounted, onUnmounted, ref, watchEffect } from "vue";
 import IconArrowLeft from "~icons/lucide/arrow-left";
 import IconChevronDown from "~icons/lucide/chevron-down";
+import IconTag from "~icons/lucide/tag";
 
 const PAGE_SIZE = 25;
 
