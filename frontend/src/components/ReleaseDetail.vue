@@ -24,6 +24,10 @@
                         <IconTag class="size-4 shrink-0" aria-hidden="true" />
                         <span class="font-mono text-xs">{{ release.tag }}</span>
                     </span>
+                    <span v-if="release.immutable" class="inline-flex items-center gap-1.5" title="This release's tag and assets can't be changed">
+                        <IconLock class="size-4 shrink-0" aria-hidden="true" />
+                        Immutable
+                    </span>
                 </div>
             </div>
             <a
@@ -48,6 +52,7 @@ import type { Release } from "@/types/release";
 import { formatDate, formatRelative, formatTime } from "@/utils/format";
 import { computed } from "vue";
 import IconClock from "~icons/lucide/clock";
+import IconLock from "~icons/lucide/lock";
 import IconTag from "~icons/lucide/tag";
 import IconUser from "~icons/lucide/user";
 import IconGithub from "~icons/simple-icons/github";

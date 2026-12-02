@@ -31,6 +31,7 @@ type Release struct {
 	Author      string     `json:"author,omitempty"`
 	Prerelease  bool       `json:"prerelease"`
 	Draft       bool       `json:"draft"`
+	Immutable   bool       `json:"immutable"`
 	URL         string     `json:"url"`
 }
 
@@ -89,6 +90,7 @@ func (s *Service) fetch(ctx context.Context) (*Releases, error) {
 			PublishedAt: item.PublishedAt,
 			Prerelease:  item.Prerelease,
 			Draft:       item.Draft,
+			Immutable:   item.Immutable,
 			URL:         item.HTMLURL,
 		}
 		if item.Author != nil {
