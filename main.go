@@ -21,9 +21,9 @@ const (
 )
 
 func main() {
-	gh, err := github.NewClientFromEnv()
-	if err != nil {
-		log.Fatal(err)
+	gh := github.NewClientFromEnv()
+	if !gh.Authenticated() {
+		log.Printf("%s not set: only public repos will load, drafts are hidden, and GitHub allows 60 requests/hour", github.TokenEnvVar)
 	}
 	repoList, err := repos.LoadFromEnv()
 	if err != nil {

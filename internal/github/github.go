@@ -3,7 +3,6 @@ package github
 import (
 	"context"
 	"encoding/json"
-	"errors"
 	"fmt"
 	"io"
 	"net/http"
@@ -15,11 +14,10 @@ import (
 const (
 	apiBaseURL = "https://api.github.com"
 
-	// TokenEnvVar is the environment variable holding a read-only PAT with access to the target repo
+	// TokenEnvVar is the environment variable holding an optional read-only PAT with access to the target repos.
+	// Without it, only public repos work, drafts are hidden, and GitHub's unauthenticated rate limit (60/hour per IP) applies.
 	TokenEnvVar = "GITHUB_TOKEN"
 )
-
-var ErrTokenNotSet = errors.New(TokenEnvVar + " required")
 
 // Release is the subset of a GitHub release used by the dashboard
 type Release struct {
@@ -42,13 +40,14 @@ type Client struct {
 	http      *http.Client
 }
 
-// NewClientFromEnv creates a Client authenticated with the GITHUB_TOKEN environment variable
-func NewClientFromEnv() (*Client, error) {
-	token := os.Getenv(TokenEnvVar)
-	if token == "" {
-		return nil, ErrTokenNotSet
-	}
-	return &Client{token: token, baseURL: apiBaseURL, assetsURL: assetsURL, http: &http.Client{Timeout: 30 * time.Second}}, nil
+// NewClientFromEnv creates a Client authenticated with the GITHUB_TOKEN environment variable, or unauthenticated when unset
+func NewClientFromEnv() *Client {
+	return &Client{token: os.Getenv(TokenEnvVar), baseURL: apiBaseURL, assetsURL: assetsURL, http: &http.Client{Timeout: 30 * time.Second}}
+}
+
+// Authenticated reports whether the Client has a token
+func (c *Client) Authenticated() bool {
+	return c.token != ""
 }
 
 func (c *Client) newRequest(ctx context.Context, url string) (*http.Request, error) {
@@ -56,7 +55,9 @@ func (c *Client) newRequest(ctx context.Context, url string) (*http.Request, err
 	if err != nil {
 		return nil, err
 	}
-	req.Header.Set("Authorization", "Bearer "+c.token)
+	if c.Authenticated() {
+		req.Header.Set("Authorization", "Bearer "+c.token)
+	}
 	req.Header.Set("Accept", "application/vnd.github+json")
 	req.Header.Set("X-GitHub-Api-Version", "2022-11-28")
 	return req, nil

@@ -6,14 +6,14 @@ Go backend serving a Vue (Vite + Tailwind) frontend, deployed as a single Docker
 
 ## Environment
 
-1. `GITHUB_TOKEN` — read-only PAT with access to the target repos.
+1. `GITHUB_TOKEN` (optional) — read-only PAT with access to the target repos. Without it, only public repos load, draft releases are hidden, and GitHub's unauthenticated limit of 60 requests/hour per IP applies.
 2. Repo Configuration (either/or will combine and dedupe):
     - `GITHUB_REPOS` — comma or space separated repos, e.g. `org/repo,org/other` (or just `org/repo`).
     - `GITHUB_REPOS_FILE` — path to a YAML config file listing repos under `repos:`.
 
 Repos can be given as `owner/name` or as a GitHub URL, e.g. `https://github.com/ben-burwood/certui`. The first repo is the default.
 
-The server exits on startup if the token or repos are missing, or a repo is invalid.
+The server exits on startup if the repos are missing or a repo is invalid, and logs a warning if the token is missing.
 
 ```yaml
 # config.yml

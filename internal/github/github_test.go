@@ -14,6 +14,32 @@ func newTestClient(srv *httptest.Server) *Client {
 	return &Client{token: "test-token", baseURL: srv.URL, assetsURL: srv.URL + "/assets/", http: srv.Client()}
 }
 
+func TestUnauthenticatedClient(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if got, ok := r.Header["Authorization"]; ok {
+			t.Errorf("Authorization sent without a token: %q", got)
+		}
+		if strings.HasPrefix(r.URL.Path, "/assets/") {
+			t.Errorf("asset resolved without a token: %s", r.URL.Path)
+		}
+		fmt.Fprint(w, `[{"tag_name":"v1"}]`)
+	}))
+	defer srv.Close()
+
+	c := newTestClient(srv)
+	c.token = ""
+	if c.Authenticated() {
+		t.Fatal("Authenticated() = true without a token")
+	}
+	if _, err := c.ListReleases(context.Background(), "o/r"); err != nil {
+		t.Fatal(err)
+	}
+	url, err := c.ResolveAsset(context.Background(), "abc-123")
+	if err != nil || url != AssetURL("abc-123") {
+		t.Errorf("ResolveAsset = %q, %v; want original URL", url, err)
+	}
+}
+
 func TestListReleasesFollowsPagination(t *testing.T) {
 	var srv *httptest.Server
 	srv = httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {

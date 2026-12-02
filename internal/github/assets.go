@@ -24,10 +24,14 @@ func AssetURL(id string) string {
 	return assetsURL + id
 }
 
-// ResolveAsset returns the signed, browser-fetchable URL of an attachment
+// ResolveAsset returns the signed, browser-fetchable URL of an attachment.
+// Without a token there's nothing to sign with, so the original URL is returned (which loads for public repos).
 func (c *Client) ResolveAsset(ctx context.Context, id string) (string, error) {
 	if !assetIDRe.MatchString(id) {
 		return "", ErrInvalidAssetID
+	}
+	if !c.Authenticated() {
+		return AssetURL(id), nil
 	}
 	req, err := c.newRequest(ctx, c.assetsURL+id)
 	if err != nil {
