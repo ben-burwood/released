@@ -4,7 +4,7 @@
             <div class="flex min-w-0 flex-col gap-2">
                 <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
                     <h2 class="text-[2rem] leading-tight font-semibold wrap-break-word">{{ release.name }}</h2>
-                    <span v-if="release.draft" class="label border-edge text-fg-muted">Draft</span>
+                    <span v-if="release.draft" class="label border-fg-muted bg-fg-muted text-canvas">Draft</span>
                     <span v-if="latest" class="label border-success text-success">Latest</span>
                     <span v-if="release.prerelease" class="label border-attention text-attention">Pre-release</span>
                 </div>

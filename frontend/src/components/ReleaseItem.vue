@@ -24,7 +24,7 @@
                     <h2 class="text-2xl font-semibold wrap-break-word">
                         <a :href="href" class="hover:text-accent hover:underline" @click="onClick">{{ release.name }}</a>
                     </h2>
-                    <span v-if="release.draft" class="label border-edge text-fg-muted">Draft</span>
+                    <span v-if="release.draft" class="label border-fg-muted bg-fg-muted text-canvas">Draft</span>
                     <span v-if="latest" class="label border-success text-success">Latest</span>
                     <span v-if="release.prerelease" class="label border-attention text-attention">Pre-release</span>
                 </div>
