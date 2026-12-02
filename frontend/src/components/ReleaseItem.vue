@@ -18,14 +18,26 @@
         >
             <header class="flex flex-wrap items-start justify-between gap-3">
                 <div class="flex flex-col gap-0.5">
-                    <span class="text-lg font-semibold tracking-tight" :class="release.draft ? 'text-gray-600' : 'text-navy-900'">{{ release.name }}</span>
+                    <a
+                        :href="href"
+                        class="text-lg font-semibold tracking-tight hover:underline"
+                        :class="release.draft ? 'text-gray-600' : 'text-navy-900'"
+                        @click="onClick"
+                        >{{ release.name }}</a
+                    >
                     <span v-if="release.author" class="text-xs text-gray-600">by {{ release.author }}</span>
                 </div>
                 <div class="flex flex-col items-end gap-1">
                     <div class="flex flex-wrap items-center justify-end gap-1.5">
                         <span v-if="latest" :class="BADGE" class="bg-brand-500 text-brand-900">Latest</span>
                         <span v-if="release.draft" :class="BADGE" class="bg-gray-900 text-white">Draft</span>
-                        <span class="rounded-md border border-mist-200 bg-mist-50 px-2 py-0.5 font-mono text-xs text-navy-700">{{ release.tag }}</span>
+                        <a
+                            :href="href"
+                            title="View release"
+                            class="rounded-md border border-mist-200 bg-mist-50 px-2 py-0.5 font-mono text-xs text-navy-700 hover:border-brand-500 hover:text-brand-700"
+                            @click="onClick"
+                            >{{ release.tag }}</a
+                        >
                         <span v-if="release.prerelease" :class="BADGE" class="bg-brand-50 text-brand-700">Pre-release</span>
                     </div>
                     <a
@@ -51,7 +63,15 @@ import { formatDate, formatRelative, formatTime } from "@/utils/format";
 import { computed } from "vue";
 import IconGithub from "~icons/simple-icons/github";
 
-const props = defineProps<{ release: Release; latest: boolean; now: Date }>();
+const props = defineProps<{ release: Release; latest: boolean; now: Date; href: string }>();
+const emit = defineEmits<{ open: [] }>();
+
+// Opens the release in-app, leaving modified clicks (new tab/window) to the browser
+function onClick(e: MouseEvent) {
+    if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    emit("open");
+}
 
 const BADGE = "rounded-full px-2.5 py-0.5 font-mono text-[0.68rem] font-semibold uppercase tracking-wider";
 

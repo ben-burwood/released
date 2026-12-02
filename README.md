@@ -25,6 +25,7 @@ repos:
 With Docker, mount the file and point `GITHUB_REPOS_FILE` at it.
 
 The selected repo is kept in the `?repo=org/repo` query param, so links open on that repo.
+Add `?tag=v1.5.1` (alongside `?repo=` if needed) to open a single release on its own page; the tag and name in the timeline link there.
 
 Releases are cached for 60 seconds. Release notes are rendered from Markdown server-side, with GitHub's `Full Changelog` trailer removed.
 

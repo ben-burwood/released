@@ -21,12 +21,33 @@
                 Loading releases…
             </div>
             <div v-else-if="error" class="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">Failed to load releases: {{ error }}</div>
+
+            <!-- SINGLE RELEASE (?tag=) -->
+            <template v-else-if="tag">
+                <a :href="urlWith({ [TAG_PARAM]: null })" class="mb-4 inline-flex items-center gap-1 text-sm font-medium text-gray-600 hover:text-navy-900" @click.prevent="openRelease(null)">
+                    <IconArrowLeft class="size-4" aria-hidden="true" />
+                    All releases
+                </a>
+                <ReleaseDetail v-if="selected" :release="selected" :latest="selected === latest" :now="now" />
+                <div v-else class="rounded-lg bg-mist-300/60 px-4 py-3 text-sm text-navy-900">
+                    Release <span class="font-mono">{{ tag }}</span> not found.
+                </div>
+            </template>
+
             <div v-else-if="!releases.length" class="rounded-lg bg-mist-300/60 px-4 py-3 text-sm text-navy-900">No releases found.</div>
 
             <template v-else>
                 <!-- TIMELINE -->
                 <ol class="mt-2 mb-10">
-                    <ReleaseItem v-for="r in releases.slice(0, shownCount)" :key="r.url" :release="r" :latest="r === latest" :now="now" />
+                    <ReleaseItem
+                        v-for="r in releases.slice(0, shownCount)"
+:key="r.url"
+                        :release="r"
+                        :latest="r === latest"
+                        :now="now"
+                        :href="urlWith({ [TAG_PARAM]: r.tag })"
+                        @open="openRelease(r.tag)"
+                    />
                 </ol>
 
                 <p class="text-sm text-gray-500">Showing {{ shownCount }} of {{ releases.length }} releases</p>
@@ -50,15 +71,39 @@
 </template>
 
 <script setup lang="ts">
+import ReleaseDetail from "@/components/ReleaseDetail.vue";
 import ReleaseItem from "@/components/ReleaseItem.vue";
 import { SERVER_URL } from "@/main";
 import type { Release, Releases } from "@/types/release";
-import { computed, onMounted, onUnmounted, ref } from "vue";
+import { computed, onMounted, onUnmounted, ref, watchEffect } from "vue";
+import IconArrowLeft from "~icons/lucide/arrow-left";
 import IconChevronDown from "~icons/lucide/chevron-down";
 
 const PAGE_SIZE = 25;
 
 const REPO_PARAM = "repo";
+const TAG_PARAM = "tag";
+
+// The release shown on its own page (?tag=), or "" for the timeline
+const tag = ref("");
+const selected = computed(() => (tag.value ? releases.value.find((r) => r.tag === tag.value) : undefined));
+
+// Returns the current URL with the given query params set, or removed when null
+function urlWith(params: Record<string, string | null>): string {
+    const url = new URL(location.href);
+    for (const [k, v] of Object.entries(params)) {
+        if (v === null) url.searchParams.delete(k);
+        else url.searchParams.set(k, v);
+    }
+    return url.pathname + url.search;
+}
+
+// Shows a release on its own page, or the timeline when null, without refetching
+function openRelease(t: string | null) {
+    history.pushState(null, "", urlWith({ [TAG_PARAM]: t }));
+    tag.value = t ?? "";
+    window.scrollTo(0, 0);
+}
 
 const repos = ref<string[]>([]);
 const repo = ref("");
@@ -92,10 +137,14 @@ async function getJSON<T>(url: string): Promise<T> {
 // Counts loads, so a slow response for a previously selected repo is dropped
 let loadID = 0;
 
+// The ?repo= the current releases were loaded for, so back/forward between releases of one repo doesn't refetch
+let loadedRepoParam: string | null = null;
+
 // Loads the releases of ?repo= (owner/name), or of the server's default repo when unset
 async function loadReleases() {
     const id = ++loadID;
     const requested = new URLSearchParams(location.search).get(REPO_PARAM) ?? "";
+    loadedRepoParam = requested;
     loading.value = true;
     error.value = "";
     releases.value = [];
@@ -116,14 +165,25 @@ async function loadReleases() {
 }
 
 function selectRepo() {
-    const url = new URL(location.href);
-    url.searchParams.set(REPO_PARAM, repo.value);
-    history.pushState(null, "", url);
+    history.pushState(null, "", urlWith({ [REPO_PARAM]: repo.value, [TAG_PARAM]: null }));
+    tag.value = "";
     loadReleases();
 }
 
+// Applies the URL after back/forward, refetching only when the repo changed
+function onPopState() {
+    const params = new URLSearchParams(location.search);
+    tag.value = params.get(TAG_PARAM) ?? "";
+    if ((params.get(REPO_PARAM) ?? "") !== loadedRepoParam) loadReleases();
+}
+
+watchEffect(() => {
+    document.title = selected.value ? `${selected.value.name} · ${repoName.value}` : "released";
+});
+
 onMounted(async () => {
-    window.addEventListener("popstate", loadReleases);
+    window.addEventListener("popstate", onPopState);
+    tag.value = new URLSearchParams(location.search).get(TAG_PARAM) ?? "";
     try {
         repos.value = await getJSON<string[]>(`${SERVER_URL}/repos`);
     } catch {
@@ -134,6 +194,6 @@ onMounted(async () => {
 
 onUnmounted(() => {
     clearInterval(ticker);
-    window.removeEventListener("popstate", loadReleases);
+    window.removeEventListener("popstate", onPopState);
 });
 </script>
