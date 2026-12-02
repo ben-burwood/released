@@ -25,7 +25,10 @@
                         @click="onClick"
                         >{{ release.name }}</a
                     >
-                    <span v-if="release.author" class="text-xs text-gray-600">by {{ release.author }}</span>
+                    <span v-if="release.author" class="inline-flex items-center gap-1 text-xs text-gray-600">
+                        <IconUser class="size-3.5 shrink-0" aria-hidden="true" />
+                        {{ release.author }}
+                    </span>
                 </div>
                 <div class="flex flex-col items-end gap-1">
                     <div class="flex flex-wrap items-center justify-end gap-1.5">
@@ -34,10 +37,12 @@
                         <a
                             :href="href"
                             title="View release"
-                            class="rounded-md border border-mist-200 bg-mist-50 px-2 py-0.5 font-mono text-xs text-navy-700 hover:border-brand-500 hover:text-brand-700"
+                            class="inline-flex items-center gap-1 rounded-md border border-mist-200 bg-mist-50 px-2 py-0.5 font-mono text-xs text-navy-700 hover:border-brand-500 hover:text-brand-700"
                             @click="onClick"
-                            >{{ release.tag }}</a
                         >
+                            <IconTag class="size-3 shrink-0" aria-hidden="true" />
+                            {{ release.tag }}
+                        </a>
                         <span v-if="release.prerelease" :class="BADGE" class="bg-brand-50 text-brand-700">Pre-release</span>
                     </div>
                     <a
@@ -61,6 +66,8 @@
 import type { Release } from "@/types/release";
 import { formatDate, formatRelative, formatTime } from "@/utils/format";
 import { computed } from "vue";
+import IconTag from "~icons/lucide/tag";
+import IconUser from "~icons/lucide/user";
 import IconGithub from "~icons/simple-icons/github";
 
 const props = defineProps<{ release: Release; latest: boolean; now: Date; href: string }>();

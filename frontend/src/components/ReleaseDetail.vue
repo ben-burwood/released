@@ -3,19 +3,28 @@
         <header class="flex flex-wrap items-start justify-between gap-4 border-b border-mist-200 pb-4">
             <div class="flex min-w-0 flex-col gap-1">
                 <h2 class="text-2xl font-bold tracking-tight wrap-break-word" :class="release.draft ? 'text-gray-600' : 'text-navy-950'">{{ release.name }}</h2>
-                <p class="text-sm text-gray-600">
-                    <template v-if="published">
-                        {{ formatDate(published) }} <span class="font-mono text-xs text-gray-400">{{ formatTime(published) }} UTC · {{ formatRelative(published, now) }}</span>
-                    </template>
-                    <template v-else>Unpublished</template>
-                    <template v-if="release.author"> · by {{ release.author }}</template>
+                <p class="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-gray-600">
+                    <span class="inline-flex items-center gap-1.5">
+                        <IconClock class="size-4 shrink-0" aria-hidden="true" />
+                        <template v-if="published">
+                            {{ formatDate(published) }} <span class="font-mono text-xs text-gray-400">{{ formatTime(published) }} UTC · {{ formatRelative(published, now) }}</span>
+                        </template>
+                        <template v-else>Unpublished</template>
+                    </span>
+                    <span v-if="release.author" class="inline-flex items-center gap-1.5">
+                        <IconUser class="size-4 shrink-0" aria-hidden="true" />
+                        {{ release.author }}
+                    </span>
                 </p>
             </div>
             <div class="flex flex-col items-end gap-2">
                 <div class="flex flex-wrap items-center justify-end gap-1.5">
                     <span v-if="latest" :class="BADGE" class="bg-brand-500 text-brand-900">Latest</span>
                     <span v-if="release.draft" :class="BADGE" class="bg-gray-900 text-white">Draft</span>
-                    <span class="rounded-md border border-mist-200 bg-mist-50 px-2 py-0.5 font-mono text-xs text-navy-700">{{ release.tag }}</span>
+                    <span class="inline-flex items-center gap-1 rounded-md border border-mist-200 bg-mist-50 px-2 py-0.5 font-mono text-xs text-navy-700">
+                        <IconTag class="size-3 shrink-0" aria-hidden="true" />
+                        {{ release.tag }}
+                    </span>
                     <span v-if="release.prerelease" :class="BADGE" class="bg-brand-50 text-brand-700">Pre-release</span>
                 </div>
                 <a
@@ -38,6 +47,9 @@
 import type { Release } from "@/types/release";
 import { formatDate, formatRelative, formatTime } from "@/utils/format";
 import { computed } from "vue";
+import IconClock from "~icons/lucide/clock";
+import IconTag from "~icons/lucide/tag";
+import IconUser from "~icons/lucide/user";
 import IconGithub from "~icons/simple-icons/github";
 
 const props = defineProps<{ release: Release; latest: boolean; now: Date }>();
