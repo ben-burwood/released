@@ -1,47 +1,61 @@
 <template>
-    <div class="min-h-screen w-full">
-        <main class="mx-auto max-w-5xl px-4 py-10 sm:px-6">
-            <h1 class="mb-8 text-3xl font-bold tracking-tight text-navy-950">
-                <span v-if="repos.length > 1" class="relative inline-block max-w-full align-baseline">
-                    <select
-                        v-model="repo"
-                        aria-label="Repository"
-                        class="max-w-full cursor-pointer appearance-none truncate rounded-lg border border-transparent bg-transparent py-0.5 pr-9 pl-1 font-[inherit] hover:border-mist-400 focus:border-brand-500 focus:outline-none"
-                        @change="selectRepo"
-                    >
-                        <option v-for="r in repos" :key="r" :value="r" class="text-base font-normal">{{ repoLabel(r) }}</option>
-                    </select>
-                    <IconChevronDown class="pointer-events-none absolute top-1/2 right-2 size-5 -translate-y-1/2 text-gray-500" aria-hidden="true" />
-                </span>
-                <template v-else>{{ repoName }}</template>
-            </h1>
+    <div class="flex min-h-screen w-full flex-col">
+        <!-- REPO HEADER -->
+        <header class="border-b border-edge bg-canvas-subtle">
+            <div class="mx-auto flex max-w-6xl items-center gap-2 px-4 py-4 sm:px-6">
+                <IconBook class="size-4 shrink-0 text-fg-muted" aria-hidden="true" />
+                <h1 class="min-w-0 text-xl">
+                    <span v-if="repos.length > 1" class="relative inline-block max-w-full align-middle">
+                        <select
+                            v-model="repo"
+                            aria-label="Repository"
+                            class="max-w-full cursor-pointer appearance-none truncate rounded-md border border-transparent bg-transparent py-0.5 pr-8 pl-1.5 font-semibold text-accent hover:border-edge hover:bg-btn-hover focus:border-accent focus:outline-none"
+                            @change="selectRepo"
+                        >
+                            <option v-for="r in repos" :key="r" :value="r" class="bg-canvas text-sm font-normal text-fg">{{ repoLabel(r) }}</option>
+                        </select>
+                        <IconChevronDown class="pointer-events-none absolute top-1/2 right-2 size-4 -translate-y-1/2 text-fg-muted" aria-hidden="true" />
+                    </span>
+                    <span v-else class="font-semibold text-accent">{{ repoName }}</span>
+                </h1>
+            </div>
+        </header>
 
-            <div v-if="loading" class="flex items-center gap-3 text-sm text-gray-600">
-                <span class="size-4 animate-spin rounded-full border-2 border-mist-400 border-t-brand-500"></span>
+        <main class="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6">
+            <!-- BREADCRUMB / TITLE -->
+            <nav v-if="tag" class="mb-4 text-xl" aria-label="Breadcrumb">
+                <a :href="urlWith({ [TAG_PARAM]: null })" class="text-accent hover:underline" @click.prevent="openRelease(null)">Releases</a>
+                <span class="mx-1 text-fg-muted">/</span>
+                <span class="font-semibold wrap-break-word">{{ tag }}</span>
+            </nav>
+            <h2 v-else class="mb-4 border-b border-edge-muted pb-2 text-2xl">Releases</h2>
+
+            <div v-if="loading" class="flex items-center gap-3 text-fg-muted">
+                <span class="size-4 animate-spin rounded-full border-2 border-edge border-t-accent"></span>
                 Loading releases…
             </div>
-            <div v-else-if="error" class="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">Failed to load releases: {{ error }}</div>
+            <div v-else-if="error" class="rounded-md border border-danger-muted bg-danger-subtle px-4 py-3">Failed to load releases: {{ error }}</div>
 
             <!-- SINGLE RELEASE (?tag=) -->
             <template v-else-if="tag">
-                <a :href="urlWith({ [TAG_PARAM]: null })" class="mb-4 inline-flex items-center gap-1 text-sm font-medium text-gray-600 hover:text-navy-900" @click.prevent="openRelease(null)">
-                    <IconArrowLeft class="size-4" aria-hidden="true" />
-                    All releases
-                </a>
                 <ReleaseDetail v-if="selected" :release="selected" :latest="selected === latest" :now="now" />
-                <div v-else class="rounded-lg bg-mist-300/60 px-4 py-3 text-sm text-navy-900">
-                    Release <span class="font-mono">{{ tag }}</span> not found.
+                <div v-else class="rounded-md border border-edge px-8 py-12 text-center">
+                    <IconTag class="mx-auto mb-2 size-6 text-fg-muted" aria-hidden="true" />
+                    <p class="text-xl font-semibold">Release not found</p>
+                    <p class="mt-1 text-fg-muted">There is no release for <span class="font-mono">{{ tag }}</span>.</p>
                 </div>
             </template>
 
-            <div v-else-if="!releases.length" class="rounded-lg bg-mist-300/60 px-4 py-3 text-sm text-navy-900">No releases found.</div>
+            <div v-else-if="!releases.length" class="rounded-md border border-edge px-8 py-12 text-center">
+                <IconTag class="mx-auto mb-2 size-6 text-fg-muted" aria-hidden="true" />
+                <p class="text-xl font-semibold">There aren't any releases here</p>
+            </div>
 
             <template v-else>
-                <!-- TIMELINE -->
-                <ol class="mt-2 mb-10">
+                <ol>
                     <ReleaseItem
                         v-for="r in releases.slice(0, shownCount)"
-:key="r.url"
+                        :key="r.url"
                         :release="r"
                         :latest="r === latest"
                         :now="now"
@@ -50,22 +64,22 @@
                     />
                 </ol>
 
-                <p class="text-sm text-gray-500">Showing {{ shownCount }} of {{ releases.length }} releases</p>
-                <button
-                    v-if="shownCount < releases.length"
-                    class="mt-3 cursor-pointer rounded-lg border border-mist-400 bg-white px-4 py-2 text-sm font-medium text-navy-900 hover:border-brand-500 hover:text-brand-700"
-                    @click="shown += PAGE_SIZE"
-                >
-                    Show {{ Math.min(PAGE_SIZE, releases.length - shownCount) }} more
-                </button>
+                <div class="flex flex-col items-center gap-3 pt-2">
+                    <button
+                        v-if="shownCount < releases.length"
+                        class="cursor-pointer rounded-md border border-edge bg-btn px-4 py-[5px] font-medium hover:bg-btn-hover"
+                        @click="shown += PAGE_SIZE"
+                    >
+                        Show {{ Math.min(PAGE_SIZE, releases.length - shownCount) }} more
+                    </button>
+                    <p class="text-xs text-fg-muted">Showing {{ shownCount }} of {{ releases.length }} releases</p>
+                </div>
             </template>
         </main>
 
-        <footer class="flex items-center justify-center py-6 text-sm text-gray-500">
-            <span>
-                Powered by
-                <a href="https://github.com/ben-burwood/released" target="_blank" rel="noopener" class="font-medium hover:text-navy-900 hover:underline">released</a>
-            </span>
+        <footer class="mx-auto w-full max-w-6xl border-t border-edge-muted px-4 py-6 text-center text-xs text-fg-muted sm:px-6">
+            Powered by
+            <a href="https://github.com/ben-burwood/released" target="_blank" rel="noopener" class="text-accent hover:underline">released</a>
         </footer>
     </div>
 </template>
@@ -76,8 +90,9 @@ import ReleaseItem from "@/components/ReleaseItem.vue";
 import { SERVER_URL } from "@/main";
 import type { Release, Releases } from "@/types/release";
 import { computed, onMounted, onUnmounted, ref, watchEffect } from "vue";
-import IconArrowLeft from "~icons/lucide/arrow-left";
+import IconBook from "~icons/lucide/book-marked";
 import IconChevronDown from "~icons/lucide/chevron-down";
+import IconTag from "~icons/lucide/tag";
 
 const PAGE_SIZE = 25;
 
