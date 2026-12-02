@@ -85,7 +85,7 @@ import IconArrowLeft from "~icons/lucide/arrow-left";
 import IconChevronDown from "~icons/lucide/chevron-down";
 import IconTag from "~icons/lucide/tag";
 
-const PAGE_SIZE = 25;
+const PAGE_SIZE = 15;
 
 const REPO_PARAM = "repo";
 const TAG_PARAM = "tag";
