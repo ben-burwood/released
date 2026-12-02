@@ -22,6 +22,7 @@
   --color-danger-muted: #ff818266;
   --color-btn: #f6f8fa;
   --color-btn-hover: #eff2f5;
+  --color-brand: #f99029; /* released orange, marks the latest release */
 }
 
 @media (prefers-color-scheme: dark) {

@@ -1,5 +1,5 @@
 <template>
-    <article class="rounded-md border border-edge bg-canvas">
+    <article class="rounded-md border" :class="cardClass">
         <header class="flex items-start justify-between gap-3 border-b border-edge p-4">
             <div class="flex min-w-0 flex-col gap-2">
                 <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
@@ -58,6 +58,12 @@ import IconUser from "~icons/lucide/user";
 import IconGithub from "~icons/simple-icons/github";
 
 const props = defineProps<{ release: Release; latest: boolean; now: Date }>();
+
+const cardClass = computed(() => {
+    if (props.release.draft) return "border-dashed border-edge bg-canvas-subtle";
+    if (props.latest) return "border-2 border-brand/50 bg-canvas shadow-md shadow-brand/10";
+    return "border-edge bg-canvas";
+});
 
 const published = computed(() => (props.release.publishedAt ? new Date(props.release.publishedAt) : null));
 </script>

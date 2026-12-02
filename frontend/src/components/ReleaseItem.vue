@@ -22,7 +22,7 @@
         </div>
 
         <!-- BOX -->
-        <article class="min-w-0 rounded-md border border-edge bg-canvas p-4">
+        <article class="min-w-0 rounded-md border p-4" :class="cardClass">
             <header class="mb-4 flex items-start justify-between gap-3">
                 <div class="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
                     <h2 class="text-2xl font-semibold wrap-break-word">
@@ -61,6 +61,12 @@ import IconGithub from "~icons/simple-icons/github";
 
 const props = defineProps<{ release: Release; latest: boolean; now: Date; href: string }>();
 const emit = defineEmits<{ open: [] }>();
+
+const cardClass = computed(() => {
+    if (props.release.draft) return "border-dashed border-edge bg-canvas-subtle opacity-85";
+    if (props.latest) return "border-2 border-brand/50 bg-canvas shadow-md shadow-brand/10";
+    return "border-edge bg-canvas";
+});
 
 // Opens the release in-app, leaving modified clicks (new tab/window) to the browser
 function onClick(e: MouseEvent) {
