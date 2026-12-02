@@ -30,6 +30,7 @@ type Release struct {
 	} `json:"author"`
 	Prerelease bool   `json:"prerelease"`
 	Draft      bool   `json:"draft"`
+	Immutable  bool   `json:"immutable"`
 	HTMLURL    string `json:"html_url"`
 }
 

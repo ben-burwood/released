@@ -6,6 +6,7 @@ export interface Release {
   author?: string;
   prerelease: boolean;
   draft: boolean;
+  immutable: boolean;
   url: string;
 }
 
